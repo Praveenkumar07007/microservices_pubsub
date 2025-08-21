@@ -1,0 +1,91 @@
+📋 PREREQUISITES
+-------------------------------------------------------------------------------
+✅ Docker Desktop installed and running
+✅ Docker Compose available
+✅ 8001, 8002, 6379, 9092, 2181 ports available
+
+===============================================================================
+ DOCKER SETUP
+===============================================================================
+
+1. 📁 NAVIGATE TO PROJECT DIRECTORY
+   ---------------------------------
+   cd microservices_pubsub
+
+2. 🐳 START ALL SERVICES WITH DOCKER
+   ----------------------------------
+   docker-compose up -d
+
+   This command will start:
+   ✓ Zookeeper (port 2181)
+   ✓ Kafka (port 9092)
+   ✓ Redis (port 6379)
+   ✓ User Service (port 8001)
+   ✓ Order Service (port 8002)
+   ✓ Celery Worker (background email processing)
+
+3. ⏳ WAIT FOR SERVICES TO BE READY (30-60 seconds)
+   -----------------------------------------------
+   Check if services are running:
+   docker-compose ps
+
+   ✅ You should see 6 services running including 'celery_worker'
+
+4. 🎯 VERIFY SERVICES ARE ACCESSIBLE
+   ---------------------------------
+   User Service:  http://localhost:8001
+   Order Service: http://localhost:8002
+
+===============================================================================
+🔍 MONITORING & LOGS
+===============================================================================
+
+----------------
+# View all services logs
+docker-compose logs -f
+
+# View specific service logs
+docker-compose logs -f user_service
+docker-compose logs -f order_service
+docker-compose logs -f kafka
+docker-compose logs -f redis
+
+# Monitor background jobs (APScheduler)
+docker-compose logs order_service | Select-String "apscheduler"
+
+
+📈 CHECK SERVICE STATUS
+----------------------
+docker-compose ps
+
+🔧 RESTART SPECIFIC SERVICE
+---------------------------
+docker-compose restart user_service
+docker-compose restart order_service
+docker-compose restart celery_worker
+
+===============================================================================
+TESTING THE APPLICATION
+===============================================================================
+
+# go the the root directory
+# make sure you are using bash terminal | Git Bash
+
+# 1. check linting of code
+./run_lint.sh
+
+# 2. Do type checking
+./run_typecheck.sh
+
+# 3. check functions of code
+./run_tests.sh
+
+===============================================================================
+🛑 STOPPING THE APPLICATION
+===============================================================================
+
+# Stop all services
+docker-compose down
+
+# Stop and remove volumes (clears databases)
+docker-compose down -v
